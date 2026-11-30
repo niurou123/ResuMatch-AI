@@ -805,3 +805,35 @@ fast 模型名同样包含 `v4`，被误判为推理模型。后果：对非推�
 - 外部语料结构化成功率 **83.3% → 100%**（48/48），平均分区 3.48 → 3.96，
   平均字段 27.21 → 35.83，平均教育 1.52 → 2.42
 - 合成评测集字段准确率仍 **100.0%**，`pytest tests/` **41 passed**
+
+### 案例 36：扫描件 OCR 同步阻塞请求，前端干等 30~135 秒
+
+**现象**：上传扫描件 PDF 时，`POST /resume/upload` 要等 OCR 跑完才返回。虽然有
+`run_in_executor` 保证不阻塞事件循环，但**单个请求本身**仍然挂着 30~135 秒，
+浏览器与反向代理（默认 60s）都会超时，用户看到的是"一直转圈然后失败"。
+
+**根因**：接口设计把"上传"与"解析"绑成了同步请求-响应，而 OCR 是分钟级操作。
+架构上应区分：文本层完整的简历解析在秒级，扫描件识别在分钟级，两者不该共用同一条同步路径。
+
+**解决方案**（[src/api/jobs.py](src/api/jobs.py) + [src/api/routes.py](src/api/routes.py)）：
+1. 新增内存任务注册表 `jobs.py`：`create_job / update_job / finish_job / fail_job`，
+   带 TTL（30 分钟）与上限（64 个）淘汰，避免长期运行时无限增长；
+2. `_pdf_is_scanned()`：只读前 2 页文本层、统计有效字符（<50/页 判为扫描件），毫秒级；
+3. `POST /resume/upload` 双通道：普通简历**同步**返回解析结果（实测 5.8s），
+   扫描件或 `?async_job=true` 时**立即返回 job_id**（实测 2.6s），解析转入后台 `asyncio` 任务；
+4. 新增 `GET /resume/jobs/{job_id}` 查询状态（processing / done / failed + stage + progress）；
+5. 前端：`uploadResume` 返回值可能是结果也可能是任务凭据，上传页识别到 `job_id` 后
+   每 2 秒轮询，展示"扫描件识别中 · 阶段名"与进度条。
+
+**验证**（真实 HTTP 端到端）：
+- 普通 Markdown 简历：HTTP 200、5.83s 同步返回，解析出 10 技能 / 2 项目 / 2 教育
+- 扫描件 P007：**2.61s 返回 job_id**（原需阻塞约 100s），轮询约 5 分钟后 status=done，
+  恢复出 9584 字符文本、14 技能 / 3 教育
+- 不存在的 job_id：HTTP 404
+- 浏览器实测：上传 Markdown 后正确渲染项目卡片，无报错
+- `pytest tests/` 41 passed
+
+**副作用与恢复**：验证过程中上传测试简历会覆盖用户档案与向量库（上传即重建索引），
+故测试前备份了 `data/profile.json`、测试后重新上传原始简历重建索引（123 条）。
+另发现 `data/milvus_resumatch.db` 曾被误判为 0 字节空文件（实为 PowerShell 显示问题，
+实际 4096 字节），重启后确认 Milvus 正常、未走 ChromaDB 降级。

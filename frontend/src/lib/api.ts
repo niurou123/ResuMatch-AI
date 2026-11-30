@@ -1,14 +1,24 @@
 // API 客户端 — 对应后端 src/api/routes.py 的 10 个端点
 import { API_URL } from './constants';
 import type {
-  HealthResponse, ResumeUploadResponse, ProfileResponse,
-  InterviewRequest, InterviewResponse,
-  MockStartRequest, MockStartResponse,
-  MockNextRequest, MockNextResponse,
-  SelfIntroRequest, SelfIntroResponse,
-  JDMatchRequest, JDMatchResponse,
-  ProjectMatchRequest, ProjectMatchResponse,
+  HealthResponse,
+  ResumeUploadResponse,
+  ProfileResponse,
+  InterviewRequest,
+  InterviewResponse,
+  MockStartRequest,
+  MockStartResponse,
+  MockNextRequest,
+  MockNextResponse,
+  SelfIntroRequest,
+  SelfIntroResponse,
+  JDMatchRequest,
+  JDMatchResponse,
+  ProjectMatchRequest,
+  ProjectMatchResponse,
   SystemInfoResponse,
+  ResumeJobAccepted,
+  ResumeJobStatus,
 } from './types';
 
 class ApiError extends Error {
@@ -49,11 +59,19 @@ export const checkHealth = () =>
   api.get<HealthResponse>('/api/v1/health');
 
 // ===== 简历 =====
-export const uploadResume = (file: File) => {
+export const uploadResume = (file: File, asyncJob = false) => {
   const fd = new FormData();
   fd.append('file', file);
-  return api.upload<ResumeUploadResponse>('/api/v1/resume/upload', fd);
+  const qs = asyncJob ? '?async_job=true' : '';
+  // 后端对扫描件会自动转异步，因此返回值可能是解析结果，也可能是任务凭据
+  return api.upload<ResumeUploadResponse | ResumeJobAccepted>(
+    `/api/v1/resume/upload${qs}`,
+    fd,
+  );
 };
+
+export const getResumeJob = (jobId: string) =>
+  api.get<ResumeJobStatus>(`/api/v1/resume/jobs/${jobId}`);
 
 export const getProfile = () =>
   api.get<ProfileResponse>('/api/v1/resume/profile');

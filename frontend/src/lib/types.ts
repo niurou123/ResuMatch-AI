@@ -88,6 +88,24 @@ export interface ResumeUploadResponse {
   field_sources: FieldSource[];
 }
 
+export interface ResumeJobAccepted {
+  success: boolean;
+  job_id: string;
+  status: string;
+  filename: string;
+  message: string;
+  poll_interval_ms: number;
+}
+
+export interface ResumeJobStatus {
+  job_id: string;
+  status: 'processing' | 'done' | 'failed';
+  stage: string;
+  progress: number;
+  result?: ResumeUploadResponse | null;
+  error: string;
+}
+
 export interface ProfileResponse {
   name: string;
   email: string;

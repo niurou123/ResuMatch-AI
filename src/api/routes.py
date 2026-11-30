@@ -5,7 +5,7 @@ import uuid
 import shutil
 import asyncio
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, Optional, Union
 from fastapi import APIRouter, HTTPException, UploadFile, File, Request
 from fastapi.responses import StreamingResponse
 import json
@@ -26,9 +26,11 @@ from src.api.schemas import (
     ProjectMatchRequest, ProjectMatchResponse,
     FormFillRequest, FormFillResponse,
     SystemInfoResponse, HealthResponse,
+    ResumeJobAccepted, ResumeJobStatus,
 )
 from src.config import settings
 from src.core.memory import SessionMemory
+from src.api.jobs import create_job, get_job, run_job, stats as job_stats
 
 # 延迟导入（部分模块依赖 chromadb，可能未安装）
 def _get_vector_store():
@@ -268,30 +270,99 @@ async def health_check():
 
 
 # ===== 简历上传 =====
-@router.post("/resume/upload", response_model=ResumeUploadResponse)
-async def upload_resume(file: UploadFile = File(...)):
-    """上传并解析简历文件 — v2.0 带来源追踪和验证报告"""
-    ext = file.filename.split(".")[-1].lower() if "." in file.filename else ""
-    if ext not in settings.get_supported_formats():
-        raise HTTPException(400, f"不支持的格式: .{ext}")
+def _pdf_is_scanned(path: Path, max_pages: int = 2) -> bool:
+    """粗判是否为扫描件 PDF。
 
-    # 保存文件（文件名消毒：只留安全字符，防路径穿越/重名覆盖）
+    只读前 max_pages 页的文本层并统计有效字符数，毫秒级完成，
+    远快于直接跑 OCR（每页约 15 秒）。判定阈值与 parser 的 OCR 触发条件保持一致。
+    """
+    try:
+        import pymupdf
+        doc = pymupdf.open(str(path))
+        try:
+            n = min(max_pages, doc.page_count or 1)
+            chars = 0
+            for i in range(n):
+                chars += len(re.sub(r"\s", "", doc.load_page(i).get_text("text")))
+            return chars / max(1, n) < 50
+        finally:
+            doc.close()
+    except Exception:
+        return False
+
+
+async def _save_upload_file(file: UploadFile) -> tuple[Path, str]:
+    """落盘上传文件（文件名消毒 + 重名不覆盖），返回路径与安全文件名"""
     upload_dir = Path(settings.RESUME_UPLOAD_PATH)
     upload_dir.mkdir(parents=True, exist_ok=True)
+
     safe_name = re.sub(r'[^\w.\-一-鿿]', '_', file.filename or "resume")
-    safe_name = safe_name.lstrip('.') or "resume"          # 防隐藏文件名
-    safe_name = safe_name[:120]                             # 防超长文件名
-    # 同名冲突时追加短随机后缀（第二次上传同名简历不覆盖旧文件）
+    safe_name = safe_name.lstrip('.') or "resume"
+    safe_name = safe_name[:120]
+
     dest = upload_dir / safe_name
     if dest.exists():
         stem, _, ext = safe_name.rpartition(".")
-        dest = upload_dir / f"{stem or 'resume'}_{uuid.uuid4().hex[:6]}.{ext}" if ext else upload_dir / f"{safe_name}_{uuid.uuid4().hex[:6]}"
-    file_path = dest
+        dest = (upload_dir / f"{stem or 'resume'}_{uuid.uuid4().hex[:6]}.{ext}"
+                if ext else upload_dir / f"{safe_name}_{uuid.uuid4().hex[:6]}")
 
-    with open(file_path, "wb") as f:
-        content = await file.read()
-        f.write(content)
+    with open(dest, "wb") as f:
+        f.write(await file.read())
+    return dest, safe_name
 
+
+@router.post("/resume/upload", response_model=Union[ResumeUploadResponse, ResumeJobAccepted])
+async def upload_resume(file: UploadFile = File(...), async_job: bool = False):
+    """上传并解析简历。
+
+    - 普通文本层简历：同步返回解析结果（通常 < 1 秒）
+    - 扫描件 PDF 或显式 `async_job=true`：立即返回 job_id（约 100ms），
+      由 `GET /resume/jobs/{job_id}` 轮询进度。扫描件需 OCR，单份约 30~135 秒，
+      若同步等待会让浏览器/网关超时。
+    """
+    ext = file.filename.split(".")[-1].lower() if file.filename and "." in file.filename else ""
+    if ext not in settings.get_supported_formats():
+        raise HTTPException(400, f"不支持的格式: .{ext}")
+
+    file_path, safe_name = await _save_upload_file(file)
+
+    use_async = async_job or (ext == "pdf" and _pdf_is_scanned(file_path))
+    if use_async:
+        job = create_job("resume_parse", filename=safe_name)
+        asyncio.create_task(
+            run_job(job["job_id"], lambda: _parse_resume_file(file_path, safe_name))
+        )
+        return ResumeJobAccepted(
+            job_id=job["job_id"],
+            filename=safe_name,
+            message="该文件为扫描件或已指定异步解析，正在后台识别，请轮询任务状态",
+        )
+
+    return await _parse_resume_file(file_path, safe_name)
+
+
+@router.get("/resume/jobs/{job_id}", response_model=ResumeJobStatus)
+async def get_resume_job(job_id: str):
+    """查询后台解析任务的状态与结果"""
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(404, "任务不存在或已过期")
+    result = None
+    if job["status"] == "done" and job["result"] is not None:
+        r = job["result"]
+        result = r.model_dump() if hasattr(r, "model_dump") else r
+    return ResumeJobStatus(
+        job_id=job["job_id"],
+        status=job["status"],
+        stage=job.get("stage", ""),
+        progress=int(job.get("progress") or 0),
+        result=result,
+        error=job.get("error", ""),
+    )
+
+
+async def _parse_resume_file(file_path: Path, filename: str) -> ResumeUploadResponse:
+    """解析已落盘的简历并建立索引（同步 / 后台任务共用）"""
     try:
         import concurrent.futures
         import asyncio
@@ -409,7 +480,7 @@ async def upload_resume(file: UploadFile = File(...)):
 
         return ResumeUploadResponse(
             success=True,
-            filename=file.filename,
+            filename=filename,
             profile=profile,
             collections=collections,
             message=f"简历解析成功，共提取 {verification['total_extracted']} 条信息（高置信度: {verification['high_confidence']}, 中: {verification['medium_confidence']}, 低: {verification['low_confidence']}）",

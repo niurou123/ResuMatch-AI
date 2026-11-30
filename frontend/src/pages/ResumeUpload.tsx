@@ -1,25 +1,78 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { uploadResume } from '@/lib/api';
+import { uploadResume, getResumeJob } from '@/lib/api';
 import { FileUpload } from '@/components/shared/FileUpload';
 import { MetricCard } from '@/components/shared/MetricCard';
 import { ConfidenceBar } from '@/components/shared/ConfidenceBar';
 import { SkillCloud } from '@/components/shared/SkillCloud';
-import type { ResumeUploadResponse, ProjectItem, AchievementItem } from '@/lib/types';
+import type {
+  ResumeUploadResponse, ResumeJobAccepted, ProjectItem, AchievementItem,
+} from '@/lib/types';
 
 export function ResumeUpload() {
   const [result, setResult] = useState<ResumeUploadResponse | null>(null);
   const [activeTab, setActiveTab] = useState<string>('basic');
+  // 后台解析任务（扫描件 OCR 需数十秒，避免前端干等与网关超时）
+  const [job, setJob] = useState<{ id: string; stage: string; progress: number } | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => stopPolling, [stopPolling]);
+
+  const startPolling = useCallback(
+    (jobId: string) => {
+      setJob({ id: jobId, stage: '排队中', progress: 0 });
+      stopPolling();
+      timerRef.current = window.setInterval(async () => {
+        try {
+          const st = await getResumeJob(jobId);
+          setJob({ id: jobId, stage: st.stage || '识别中', progress: st.progress ?? 0 });
+          if (st.status === 'done') {
+            stopPolling();
+            setJob(null);
+            const r = st.result;
+            if (r) {
+              setResult(r);
+              toast.success(r.message || '解析完成');
+            }
+          } else if (st.status === 'failed') {
+            stopPolling();
+            setJob(null);
+            toast.error(`解析失败：${st.error || '未知错误'}`);
+          }
+        } catch (e) {
+          stopPolling();
+          setJob(null);
+          toast.error(`查询任务失败：${(e as Error).message}`);
+        }
+      }, 2000);
+    },
+    [stopPolling],
+  );
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) => uploadResume(file),
     onSuccess: (data) => {
-      if (data.success) {
-        setResult(data);
-        toast.success(data.message);
+      // 扫描件会被后端转成后台任务，此处拿到的是 job_id 而非解析结果
+      if ('job_id' in data && data.job_id) {
+        const accepted = data as ResumeJobAccepted;
+        toast.info(accepted.message || '该文件为扫描件，正在后台识别');
+        startPolling(accepted.job_id);
+        return;
+      }
+      const res = data as ResumeUploadResponse;
+      if (res.success) {
+        setResult(res);
+        toast.success(res.message);
       } else {
-        toast.error(data.message || '解析失败');
+        toast.error(res.message || '解析失败');
       }
     },
     onError: (err: Error) => toast.error(`上传失败: ${err.message}`),
@@ -46,8 +99,27 @@ export function ResumeUpload() {
         </div>
         <FileUpload
           onUpload={(f) => uploadMutation.mutate(f)}
-          uploading={uploadMutation.isPending}
+          uploading={uploadMutation.isPending || job !== null}
         />
+        {job && (
+          <div className="mt-3 rounded-[4px] border border-border bg-surface-2 px-3 py-2.5">
+            <div className="flex items-center justify-between text-[12.5px]">
+              <span className="text-text-2">
+                扫描件识别中 · {job.stage}
+              </span>
+              <span className="mono text-text-3">job {job.id}</span>
+            </div>
+            <div className="mt-2 h-1 w-full overflow-hidden rounded bg-border">
+              <div
+                className="h-full bg-primary transition-all"
+                style={{ width: `${Math.max(8, job.progress)}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-[11.5px] text-text-3">
+              扫描件需 OCR，单份约 30~135 秒；可离开本页，稍后回来重新上传同名文件即可。
+            </p>
+          </div>
+        )}
       </div>
 
       {result && p && (

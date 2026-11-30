@@ -3,6 +3,18 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，
 版本号使用 `vN` 递增序号（对应 `SPEC.md` 的变更日志）。
 
+## [v39] - 2026-11-30
+
+### Added
+- 后台任务注册表 `src/api/jobs.py`：TTL 30 分钟、上限 64 个、自动淘汰最旧任务
+- `GET /api/v1/resume/jobs/{job_id}`：查询扫描件解析任务的状态、阶段与进度
+- `_pdf_is_scanned()`：仅读前 2 页文本层粗判扫描件（毫秒级，远快于直接 OCR）
+- 上传页支持任务轮询，展示"扫描件识别中 · 阶段名"与进度条
+
+### Changed
+- `POST /resume/upload` 改为双通道：普通简历同步返回（约 5.8s），
+  扫描件或 `async_job=true` 时立即返回 job_id（约 **2.6s**，此前需阻塞约 100 秒）
+
 ## [v38] - 2026-11-27
 
 ### Added

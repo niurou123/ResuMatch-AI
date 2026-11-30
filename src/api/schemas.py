@@ -15,6 +15,26 @@ class ResumeUploadResponse(BaseModel):
     field_sources: list = []             # 字段来源追踪
 
 
+class ResumeJobAccepted(BaseModel):
+    """耗时解析（扫描件 OCR）已转为后台任务"""
+    success: bool = True
+    job_id: str
+    status: str = "processing"
+    filename: str = ""
+    message: str = ""
+    poll_interval_ms: int = 1500
+
+
+class ResumeJobStatus(BaseModel):
+    """后台解析任务的状态查询结果"""
+    job_id: str
+    status: str                      # processing / done / failed
+    stage: str = ""
+    progress: int = 0
+    result: Optional[Dict[str, Any]] = None
+    error: str = ""
+
+
 class ProfileResponse(BaseModel):
     """简历画像响应"""
     name: str = ""
