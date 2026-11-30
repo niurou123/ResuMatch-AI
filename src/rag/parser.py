@@ -23,6 +23,22 @@ OCR_MAX_PAGES = 4              # 单份最多 OCR 前 N 页（简历核心信息
 
 
 
+def _ascii_fold(text: str) -> str:
+    """把带变音符号的拉丁文本折叠为纯 ASCII 小写形式
+
+    用于多语言分区匹配：越南语 HỌC VẤN 折叠后为 "hoc van"，
+    这样规则只需写一套 ASCII 别名即可同时命中带/不带变音符号的写法。
+    中文不受影响（折叠后原样返回）。
+    """
+    if not text:
+        return ""
+    import unicodedata
+    decomposed = unicodedata.normalize("NFD", text)
+    stripped = "".join(c for c in decomposed if unicodedata.category(c) != "Mn")
+    # 越南语 đ/Đ 不是组合符号，需单独替换
+    return stripped.replace("đ", "d").replace("Đ", "D").lower()
+
+
 # ============ 数据模型 ============
 
 @dataclass
@@ -560,63 +576,95 @@ class ResumeParser:
         current_content: List[str] = []
 
         # 严格分区标题: 只匹配作为单独一行的标题
-        # 格式: "XX经历"、"XX背景"、"XX技能"、"XX项目" 等
+        # 同时支持中文、英文、越南语（越南语以 ASCII 形式书写，靠 _ascii_fold 命中）
+        # 注意：匹配时既试原行，也试折叠后的行，因此中文别名与拉丁别名可以共存
         section_patterns = [
             ("education", re.compile(
-                r'^(?:教育背景|教育经历|学历|education|academic|education and training|academic background|主修课程)'
+                r'^(?:教育背景|教育经历|学历|主修课程|'
+                r'education|academic|education and training|academic background|'
+                r'hoc van|trinh do hoc van|bang cap|dao tao)'
                 r'(?:[：:].*)?\s*$', re.IGNORECASE)),
             ("skills", re.compile(
-                r'^(?:专业技能|技能|技术栈|技术能力|skills|technologies|technical skills|core competencies|competencies|expertise)'
+                r'^(?:专业技能|技能|技术栈|技术能力|'
+                r'skills|technologies|technical skills|key skills|core competencies|competencies|expertise|'
+                r'key strengths|core strengths|personal strengths|professional skills|'
+                r'ky nang|ky nang mem|ky nang chuyen mon|kha nang)'
                 r'(?:[：:].*)?\s*$', re.IGNORECASE)),
             ("work", re.compile(
-                r'^(?:工作经历|工作经验|实习经历|科研经历|科研项目|professional experience|work history|employment history|'
-                r'work experience|experience|employment)'
+                r'^(?:工作经历|工作经验|实习经历|科研经历|科研项目|'
+                r'professional experience|work history|employment history|work experience|'
+                r'experience|employment|professional background|career timeline|career history|'
+                r'kinh nghiem|kinh nghiem lam viec|qua trinh lam viec|kinh nghiem thuc tap)'
                 r'(?:[：:].*)?\s*$', re.IGNORECASE)),
             ("projects", re.compile(
-                r'^(?:项目经历|项目经验|实习项目|项目|projects|project experience)'
+                r'^(?:项目经历|项目经验|实习项目|项目|'
+                r'projects|project experience|selected projects|key projects|'
+                r'du an|du an tieu bieu|kinh nghiem du an)'
                 r'(?:[：:].*)?\s*$', re.IGNORECASE)),
             ("achievements", re.compile(
                 r'^(?:获奖|荣誉证书|证书|关键成就|核心成果|主要成果|项目成果|'
-                r'个人成果|成果|亮点|achievements|awards|honors|'
-                r'论文发表|论文|发表)'
+                r'个人成果|成果|亮点|论文发表|论文|发表|'
+                r'achievements|awards|honors|accolades|academy and accolades|academy & accolades|certifications|certificates|licenses|'
+                r'chung chi|giai thuong|thanh tich|bang khen)'
+                r'(?:[：:].*)?\s*$', re.IGNORECASE)),
+            # 个人简介 / 职业目标：归入 header，避免这类内容整块丢弃
+            ("header", re.compile(
+                r'^(?:个人简介|个人优势|自我介绍|职业目标|求职意向|'
+                r'summary|objective|career objective|professional summary|personal summary|profile summary|profile|'
+                r'muc tieu nghe nghiep|tom tat|gioi thieu|thong tin ca nhan|thong tin lien he)'
                 r'(?:[：:].*)?\s*$', re.IGNORECASE)),
         ]
 
+        def _flush():
+            """把当前累积的内容写入对应分区（保留空行作为段内分隔）"""
+            nonlocal current_section, current_content
+            text = "\n".join(current_content).strip()
+            if text:
+                prev = sections.get(current_section, "")
+                sections[current_section] = (prev + "\n" + text).strip() if prev else text
+            current_content = []
+
         for para in paragraphs:
-            first_line = para.strip().split("\n")[0].strip()
-            first_line_clean = re.sub(r'^#+\s*', '', first_line)
+            # 逐行扫描：OCR 文本往往没有空行分段，只检查段落首行会漏掉绝大多数标题
+            for raw_line in para.split("\n"):
+                line = raw_line.strip()
+                if not line:
+                    current_content.append("")
+                    continue
 
-            matched = False
-            # 只匹配短行（分区标题通常 < 30 字符）
-            if len(first_line_clean) <= 30:
-                for section_name, pattern in section_patterns:
-                    if pattern.match(first_line_clean):
-                        if current_content:
-                            sections[current_section] = "\n".join(current_content)
-                        current_section = section_name
-                        current_content = []
-                        lines = para.strip().split("\n")
-                        # 只丢弃同级或更高层级的分区标题（# / ##），保留更深层标题
-                        # （如 "### 项目名"）——否则项目名会被当成标题一并丢掉
-                        remaining = []
-                        for _l in lines[1:]:
-                            _ls = _l.strip()
-                            if not _ls:
-                                continue
-                            _m = re.match(r'^(#+)\s*', _ls)
-                            if _m and len(_m.group(1)) <= 2:
-                                continue
-                            remaining.append(_ls)
-                        if remaining:
-                            current_content.extend(remaining)
-                        matched = True
-                        break
+                clean = re.sub(r'^#+\s*', '', line)
 
-            if not matched:
-                current_content.append(para)
+                # 形如 "技术栈: FastAPI, MySQL, Redis" 的是数据行而非标题：
+                # 只取冒号前的标签去匹配，且冒号后内容过长时直接视为正文
+                label, value = clean, ""
+                _cm = re.match(r'^(.*?)[：:]\s*(.*)$', clean)
+                if _cm:
+                    label, value = _cm.group(1).strip(), _cm.group(2).strip()
 
-        if current_content:
-            sections[current_section] = "\n".join(current_content)
+                matched_section = None
+                # 只有「纯标题行」才切换分区：冒号后必须为空。
+                # 形如「技术栈: WebGL, Three.js」的字段行一律视为正文，
+                # 否则会把项目段截断（回归：字段准确率 100% -> 71%）
+                if len(label) <= 40 and not value:
+                    folded_label = _ascii_fold(label)
+                    for section_name, pattern in section_patterns:
+                        if pattern.match(label) or pattern.match(folded_label):
+                            matched_section = section_name
+                            break
+
+                if matched_section:
+                    _flush()
+                    current_section = matched_section
+                    continue
+
+                # 丢弃 1~2 级 Markdown 标题行（分区级），保留更深层标题（如 "### 项目名"）
+                _m = re.match(r'^(#+)\s*', line)
+                if _m and len(_m.group(1)) <= 2:
+                    continue
+
+                current_content.append(line)
+
+        _flush()
 
         return sections
 

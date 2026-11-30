@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-26 11:22:54",
+ "generated_at": "2026-11-30 09:56:19",
  "synthetic": {
   "summary": {
    "n": 12,
@@ -14,7 +14,7 @@
    "avg_fields": 17.42,
    "with_projects_rate": 1.0,
    "with_education_rate": 1.0,
-   "median_elapsed_ms": 1.0,
+   "median_elapsed_ms": 1.1,
    "text_extract_rate": 1.0,
    "avg_raw_chars": 467.5
   },
@@ -31,7 +31,7 @@
     "n_achievements": 4,
     "n_fields": 18,
     "raw_chars": 509,
-    "elapsed_ms": 6.0
+    "elapsed_ms": 10.5
    },
    {
     "group": "synthetic",
@@ -45,7 +45,7 @@
     "n_achievements": 4,
     "n_fields": 17,
     "raw_chars": 476,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 0.6
    },
    {
     "group": "synthetic",
@@ -59,7 +59,7 @@
     "n_achievements": 4,
     "n_fields": 18,
     "raw_chars": 519,
-    "elapsed_ms": 1.1
+    "elapsed_ms": 1.2
    },
    {
     "group": "synthetic",
@@ -73,7 +73,7 @@
     "n_achievements": 3,
     "n_fields": 17,
     "raw_chars": 482,
-    "elapsed_ms": 0.0
+    "elapsed_ms": 1.2
    },
    {
     "group": "synthetic",
@@ -87,7 +87,7 @@
     "n_achievements": 4,
     "n_fields": 17,
     "raw_chars": 468,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 1.2
    },
    {
     "group": "synthetic",
@@ -101,7 +101,7 @@
     "n_achievements": 4,
     "n_fields": 18,
     "raw_chars": 484,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 0.6
    },
    {
     "group": "synthetic",
@@ -115,7 +115,7 @@
     "n_achievements": 4,
     "n_fields": 18,
     "raw_chars": 454,
-    "elapsed_ms": 0.0
+    "elapsed_ms": 1.1
    },
    {
     "group": "synthetic",
@@ -129,7 +129,7 @@
     "n_achievements": 4,
     "n_fields": 17,
     "raw_chars": 428,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 0.6
    },
    {
     "group": "synthetic",
@@ -143,7 +143,7 @@
     "n_achievements": 4,
     "n_fields": 17,
     "raw_chars": 433,
-    "elapsed_ms": 0.0
+    "elapsed_ms": 1.1
    },
    {
     "group": "synthetic",
@@ -157,7 +157,7 @@
     "n_achievements": 4,
     "n_fields": 18,
     "raw_chars": 453,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 1.1
    },
    {
     "group": "synthetic",
@@ -192,18 +192,18 @@
  "external": {
   "summary": {
    "n": 48,
-   "success_rate": 0.8333,
-   "n_success": 40,
+   "success_rate": 1.0,
+   "n_success": 48,
    "n_error": 0,
-   "avg_sections": 3.48,
-   "avg_skills": 25.69,
+   "avg_sections": 3.96,
+   "avg_skills": 30.35,
    "avg_projects": 0.0,
-   "avg_education": 1.52,
-   "avg_achievements": 0.0,
-   "avg_fields": 27.21,
+   "avg_education": 2.42,
+   "avg_achievements": 3.06,
+   "avg_fields": 35.83,
    "with_projects_rate": 0.0,
-   "with_education_rate": 0.8125,
-   "median_elapsed_ms": 1.4,
+   "with_education_rate": 0.9375,
+   "median_elapsed_ms": 3.8,
    "text_extract_rate": 1.0,
    "avg_raw_chars": 6527.0
   },
@@ -220,7 +220,7 @@
     "n_achievements": 0,
     "n_fields": 37,
     "raw_chars": 5389,
-    "elapsed_ms": 2.0
+    "elapsed_ms": 3.0
    },
    {
     "group": "external",
@@ -234,7 +234,7 @@
     "n_achievements": 0,
     "n_fields": 41,
     "raw_chars": 5518,
-    "elapsed_ms": 2.0
+    "elapsed_ms": 1.5
    },
    {
     "group": "external",
@@ -242,13 +242,13 @@
     "ok": true,
     "error": "",
     "n_sections": 4,
-    "n_skills": 22,
+    "n_skills": 33,
     "n_projects": 0,
     "n_education": 3,
     "n_achievements": 0,
-    "n_fields": 25,
+    "n_fields": 36,
     "raw_chars": 7653,
-    "elapsed_ms": 1.2
+    "elapsed_ms": 2.8
    },
    {
     "group": "external",
@@ -256,13 +256,13 @@
     "ok": true,
     "error": "",
     "n_sections": 4,
-    "n_skills": 8,
+    "n_skills": 11,
     "n_projects": 0,
     "n_education": 2,
     "n_achievements": 0,
-    "n_fields": 10,
+    "n_fields": 13,
     "raw_chars": 2782,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 2.4
    },
    {
     "group": "external",
@@ -276,7 +276,7 @@
     "n_achievements": 0,
     "n_fields": 78,
     "raw_chars": 9125,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.9
    },
    {
     "group": "external",
@@ -290,7 +290,7 @@
     "n_achievements": 0,
     "n_fields": 37,
     "raw_chars": 5413,
-    "elapsed_ms": 3.6
+    "elapsed_ms": 7.7
    },
    {
     "group": "external",
@@ -304,7 +304,7 @@
     "n_achievements": 0,
     "n_fields": 39,
     "raw_chars": 5203,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.8
    },
    {
     "group": "external",
@@ -318,7 +318,7 @@
     "n_achievements": 0,
     "n_fields": 48,
     "raw_chars": 8992,
-    "elapsed_ms": 1.5
+    "elapsed_ms": 6.0
    },
    {
     "group": "external",
@@ -326,13 +326,13 @@
     "ok": true,
     "error": "",
     "n_sections": 4,
-    "n_skills": 4,
+    "n_skills": 6,
     "n_projects": 0,
     "n_education": 1,
     "n_achievements": 0,
-    "n_fields": 5,
+    "n_fields": 7,
     "raw_chars": 6650,
-    "elapsed_ms": 0.5
+    "elapsed_ms": 3.3
    },
    {
     "group": "external",
@@ -346,7 +346,7 @@
     "n_achievements": 0,
     "n_fields": 40,
     "raw_chars": 5929,
-    "elapsed_ms": 2.0
+    "elapsed_ms": 6.9
    },
    {
     "group": "external",
@@ -360,7 +360,7 @@
     "n_achievements": 0,
     "n_fields": 46,
     "raw_chars": 5286,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 1.6
    },
    {
     "group": "external",
@@ -374,7 +374,7 @@
     "n_achievements": 0,
     "n_fields": 43,
     "raw_chars": 8661,
-    "elapsed_ms": 2.0
+    "elapsed_ms": 3.6
    },
    {
     "group": "external",
@@ -388,7 +388,7 @@
     "n_achievements": 0,
     "n_fields": 19,
     "raw_chars": 5692,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.9
    },
    {
     "group": "external",
@@ -402,7 +402,7 @@
     "n_achievements": 0,
     "n_fields": 24,
     "raw_chars": 5613,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 5.4
    },
    {
     "group": "external",
@@ -416,7 +416,7 @@
     "n_achievements": 0,
     "n_fields": 29,
     "raw_chars": 6085,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.0
    },
    {
     "group": "external",
@@ -430,7 +430,7 @@
     "n_achievements": 0,
     "n_fields": 1,
     "raw_chars": 5943,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 4.5
    },
    {
     "group": "external",
@@ -444,7 +444,7 @@
     "n_achievements": 0,
     "n_fields": 13,
     "raw_chars": 5397,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.0
    },
    {
     "group": "external",
@@ -458,7 +458,7 @@
     "n_achievements": 0,
     "n_fields": 95,
     "raw_chars": 9061,
-    "elapsed_ms": 1.9
+    "elapsed_ms": 6.5
    },
    {
     "group": "external",
@@ -472,7 +472,7 @@
     "n_achievements": 0,
     "n_fields": 28,
     "raw_chars": 5165,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 2.5
    },
    {
     "group": "external",
@@ -486,7 +486,7 @@
     "n_achievements": 0,
     "n_fields": 36,
     "raw_chars": 6222,
-    "elapsed_ms": 1.5
+    "elapsed_ms": 6.1
    },
    {
     "group": "external",
@@ -500,7 +500,7 @@
     "n_achievements": 0,
     "n_fields": 27,
     "raw_chars": 4878,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 2.6
    },
    {
     "group": "external",
@@ -514,7 +514,7 @@
     "n_achievements": 0,
     "n_fields": 28,
     "raw_chars": 8444,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 4.0
    },
    {
     "group": "external",
@@ -522,13 +522,13 @@
     "ok": true,
     "error": "",
     "n_sections": 4,
-    "n_skills": 8,
+    "n_skills": 11,
     "n_projects": 0,
     "n_education": 1,
     "n_achievements": 0,
-    "n_fields": 9,
+    "n_fields": 12,
     "raw_chars": 11262,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 2.5
    },
    {
     "group": "external",
@@ -542,7 +542,7 @@
     "n_achievements": 0,
     "n_fields": 16,
     "raw_chars": 5167,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 4.9
    },
    {
     "group": "external",
@@ -556,7 +556,7 @@
     "n_achievements": 0,
     "n_fields": 24,
     "raw_chars": 6140,
-    "elapsed_ms": 1.5
+    "elapsed_ms": 2.0
    },
    {
     "group": "external",
@@ -598,7 +598,7 @@
     "n_achievements": 0,
     "n_fields": 39,
     "raw_chars": 5690,
-    "elapsed_ms": 2.2
+    "elapsed_ms": 2.0
    },
    {
     "group": "external",
@@ -619,14 +619,14 @@
     "file": "resume_E030.txt",
     "ok": true,
     "error": "",
-    "n_sections": 3,
-    "n_skills": 15,
+    "n_sections": 4,
+    "n_skills": 12,
     "n_projects": 0,
     "n_education": 0,
-    "n_achievements": 0,
-    "n_fields": 15,
+    "n_achievements": 7,
+    "n_fields": 19,
     "raw_chars": 7460,
-    "elapsed_ms": 2.2
+    "elapsed_ms": 4.5
    },
    {
     "group": "external",
@@ -640,7 +640,7 @@
     "n_achievements": 0,
     "n_fields": 41,
     "raw_chars": 6295,
-    "elapsed_ms": 1.6
+    "elapsed_ms": 7.7
    },
    {
     "group": "external",
@@ -654,7 +654,7 @@
     "n_achievements": 0,
     "n_fields": 50,
     "raw_chars": 6193,
-    "elapsed_ms": 0.5
+    "elapsed_ms": 4.1
    },
    {
     "group": "external",
@@ -668,7 +668,7 @@
     "n_achievements": 0,
     "n_fields": 55,
     "raw_chars": 6855,
-    "elapsed_ms": 2.6
+    "elapsed_ms": 3.0
    },
    {
     "group": "external",
@@ -682,7 +682,7 @@
     "n_achievements": 0,
     "n_fields": 32,
     "raw_chars": 12642,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 1.5
    },
    {
     "group": "external",
@@ -717,14 +717,14 @@
     "file": "resume_E037.txt",
     "ok": true,
     "error": "",
-    "n_sections": 4,
+    "n_sections": 5,
     "n_skills": 35,
     "n_projects": 0,
-    "n_education": 3,
-    "n_achievements": 0,
-    "n_fields": 38,
+    "n_education": 1,
+    "n_achievements": 1,
+    "n_fields": 37,
     "raw_chars": 5338,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 2.0
    },
    {
     "group": "external",
@@ -738,7 +738,7 @@
     "n_achievements": 0,
     "n_fields": 2,
     "raw_chars": 9327,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 3.0
    },
    {
     "group": "external",
@@ -752,7 +752,7 @@
     "n_achievements": 0,
     "n_fields": 29,
     "raw_chars": 5002,
-    "elapsed_ms": 1.0
+    "elapsed_ms": 4.6
    },
    {
     "group": "external",
@@ -766,119 +766,119 @@
     "n_achievements": 0,
     "n_fields": 62,
     "raw_chars": 6384,
-    "elapsed_ms": 1.5
+    "elapsed_ms": 6.9
    },
    {
     "group": "external",
     "file": "resume_P001.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 2,
-    "n_skills": 0,
+    "n_sections": 4,
+    "n_skills": 4,
     "n_projects": 0,
     "n_education": 0,
-    "n_achievements": 0,
-    "n_fields": 0,
+    "n_achievements": 3,
+    "n_fields": 7,
     "raw_chars": 2942,
-    "elapsed_ms": 94.0
+    "elapsed_ms": 154.6
    },
    {
     "group": "external",
     "file": "resume_P002.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
-    "n_skills": 0,
+    "n_sections": 4,
+    "n_skills": 3,
     "n_projects": 0,
-    "n_education": 0,
+    "n_education": 3,
     "n_achievements": 0,
-    "n_fields": 0,
+    "n_fields": 6,
     "raw_chars": 2151,
-    "elapsed_ms": 4.5
+    "elapsed_ms": 5.9
    },
    {
     "group": "external",
     "file": "resume_P003.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
+    "n_sections": 3,
     "n_skills": 0,
     "n_projects": 0,
     "n_education": 0,
-    "n_achievements": 0,
-    "n_fields": 0,
+    "n_achievements": 114,
+    "n_fields": 114,
     "raw_chars": 18780,
-    "elapsed_ms": 34.8
+    "elapsed_ms": 39.7
    },
    {
     "group": "external",
     "file": "resume_P004.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
+    "n_sections": 3,
     "n_skills": 0,
     "n_projects": 0,
-    "n_education": 0,
+    "n_education": 9,
     "n_achievements": 0,
-    "n_fields": 0,
+    "n_fields": 9,
     "raw_chars": 1824,
-    "elapsed_ms": 31277.8
+    "elapsed_ms": 38314.6
    },
    {
     "group": "external",
     "file": "resume_P005.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
+    "n_sections": 3,
     "n_skills": 0,
     "n_projects": 0,
-    "n_education": 0,
+    "n_education": 19,
     "n_achievements": 0,
-    "n_fields": 0,
+    "n_fields": 19,
     "raw_chars": 4511,
-    "elapsed_ms": 83711.1
+    "elapsed_ms": 93826.2
    },
    {
     "group": "external",
     "file": "resume_P006.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
-    "n_skills": 0,
+    "n_sections": 5,
+    "n_skills": 163,
     "n_projects": 0,
-    "n_education": 0,
-    "n_achievements": 0,
-    "n_fields": 0,
+    "n_education": 7,
+    "n_achievements": 22,
+    "n_fields": 192,
     "raw_chars": 6352,
-    "elapsed_ms": 83.5
+    "elapsed_ms": 88.5
    },
    {
     "group": "external",
     "file": "resume_P007.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
-    "n_skills": 0,
+    "n_sections": 4,
+    "n_skills": 14,
     "n_projects": 0,
-    "n_education": 0,
+    "n_education": 3,
     "n_achievements": 0,
-    "n_fields": 0,
+    "n_fields": 17,
     "raw_chars": 9584,
-    "elapsed_ms": 135460.2
+    "elapsed_ms": 150527.4
    },
    {
     "group": "external",
     "file": "resume_P008.pdf",
-    "ok": false,
+    "ok": true,
     "error": "",
-    "n_sections": 1,
-    "n_skills": 0,
+    "n_sections": 4,
+    "n_skills": 24,
     "n_projects": 0,
-    "n_education": 0,
+    "n_education": 4,
     "n_achievements": 0,
-    "n_fields": 0,
+    "n_fields": 28,
     "raw_chars": 4818,
-    "elapsed_ms": 59.7
+    "elapsed_ms": 81.8
    }
   ]
  }
